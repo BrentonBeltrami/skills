@@ -12,6 +12,50 @@ Execute a comprehensive blue/red team audit on the implementation plan or code.
 /blue-red-team-audit
 ```
 
+### Team Selection Options
+
+By default, both teams run in parallel. You can request single-team mode for focused analysis:
+
+| Mode | Command | Use Case |
+|------|---------|----------|
+| **Both teams** (default) | `/blue-red-team-audit` | Comprehensive audit, pre-production review |
+| **Blue team only** | `/blue-red-team-audit --blue` | Quick feasibility check, validate assumptions |
+| **Red team only** | `/blue-red-team-audit --red` | Security focus, attack surface analysis |
+
+**Single-team examples:**
+```
+/blue-red-team-audit --blue
+Validate that our database schema migration is feasible before I present to the team.
+
+/blue-red-team-audit --red
+Find security holes in this authentication flow.
+```
+
+### When to Use Single-Team Mode
+
+| Scenario | Recommended Mode | Why |
+|----------|------------------|-----|
+| Pre-production review | Both teams | Comprehensive coverage |
+| Quick sanity check | Blue only | Fast validation without attack analysis |
+| Security-focused review | Red only | Deep dive on vulnerabilities |
+| After fixing P0 issues | Blue only | Verify fixes without re-running full attack |
+| Threat modeling | Red only | Focus on attacker perspective |
+| Architecture validation | Blue only | Check feasibility and completeness |
+| Post-incident review | Red only | Find what was missed |
+
+### Single-Team Behavior
+
+When running single-team mode:
+- Only one subagent is spawned (faster execution)
+- Synthesis section focuses on that team's findings only
+- Report clearly indicates partial audit scope
+- Recommendations may be less balanced without opposing perspective
+
+**Important**: Single-team audits are inherently incomplete. Always note in the report:
+```
+⚠️ Partial Audit: [Blue/Red] team only. For comprehensive coverage, run full audit.
+```
+
 ## What This Command Does
 
 Spawns two parallel adversarial subagents to audit from defender and attacker perspectives:
