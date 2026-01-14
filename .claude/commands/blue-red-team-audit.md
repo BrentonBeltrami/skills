@@ -30,6 +30,55 @@ Spawns two parallel adversarial subagents to audit from defender and attacker pe
 
 Both teams run in PARALLEL using the Task tool, then findings are synthesized into a comprehensive audit report with recommendations.
 
+## Scope & Limitations
+
+### Intended Use Cases
+- **Technical implementation plans**: Architecture designs, migration strategies, API designs
+- **Code reviews**: Security audits, performance analysis, refactoring plans
+- **System designs**: Infrastructure plans, deployment strategies, scaling approaches
+
+### Plan Size Guidelines
+| Size | Recommendation |
+|------|----------------|
+| **Optimal**: 5-10KB | Best results - focused scope, thorough analysis |
+| **Acceptable**: 10-30KB | May require longer processing; consider splitting |
+| **Maximum**: 50KB | Hard limit - larger plans should be decomposed |
+
+Plans exceeding 50KB should be split into logical components and audited separately.
+
+### When NOT to Use
+
+This skill is **not designed for**:
+
+1. **Business/Marketing Plans**
+   - Go-to-market strategies
+   - Financial projections
+   - Competitive analysis
+   - Marketing campaigns
+
+2. **Non-Technical Documents**
+   - Policy documents
+   - Legal agreements
+   - HR procedures
+   - General project management
+
+3. **Extremely Large Codebases**
+   - Auditing entire repositories (>50KB scope)
+   - Use targeted audits on specific components instead
+
+4. **Real-time or Time-sensitive Reviews**
+   - Parallel subagent execution takes time
+   - Not suitable for live incident response
+
+### Out-of-Scope Examples
+
+| Request | Why Out of Scope | Alternative |
+|---------|------------------|-------------|
+| "Audit our Q4 sales strategy" | Business plan, not technical | Use business review processes |
+| "Review entire monorepo" | Too large (>50KB) | Audit specific modules individually |
+| "Validate marketing copy" | Non-technical content | Use content review tools |
+| "Check this 200-page spec" | Exceeds size limit | Decompose into focused sections |
+
 ## Synthesis Report Template
 
 After both teams complete their analysis, synthesize findings using this structure:
