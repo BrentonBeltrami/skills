@@ -99,6 +99,126 @@ Reject and re-prompt if the response:
 **Bad finding (generic, vague):**
 > "The migration might have issues with some users. Consider testing thoroughly before deploying to production."
 
+## Iterative Reviews & Context Preservation
+
+Support for multiple review cycles on evolving plans/code, preserving context between audits.
+
+### Fresh vs Iterative Mode
+
+| Mode | When to Use | Behavior |
+|------|-------------|----------|
+| **Fresh** (default) | First audit, major rewrites, new scope | Full analysis, no prior context |
+| **Iterative** | Re-reviewing after changes, follow-up audits | References prior findings, focuses on deltas |
+
+### Triggering Each Mode
+
+**Fresh audit** (default):
+```
+/blue-red-team-audit
+```
+
+**Iterative audit** (user specifies prior context):
+```
+/blue-red-team-audit
+
+This is a follow-up review. Previous audit found:
+- [P0] Race condition in migration - ADDRESSED in commit abc123
+- [P1] Weekend deployment gap - STILL OPEN
+- [P2] Monitoring gaps - PARTIALLY addressed
+```
+
+### Context Tracking Structure
+
+When conducting iterative reviews, maintain this context structure:
+
+```markdown
+## Prior Audit Context
+
+### Audit History
+| Date | Scope | Key Findings |
+|------|-------|--------------|
+| 2024-01-10 | Initial plan review | 3 P0, 2 P1 issues |
+| 2024-01-12 | Post-revision review | 1 P0 resolved, 2 new P2 |
+
+### Finding Status Tracker
+| ID | Finding | Status | Resolution |
+|----|---------|--------|------------|
+| F1 | Race condition in migrate_user() | ✅ Resolved | Added mutex lock (commit abc123) |
+| F2 | Weekend deployment gap | 🔄 In Progress | Extended to 48h, needs 72h |
+| F3 | Missing monitoring | ⏳ Open | No changes yet |
+| F4 | [NEW] Cache invalidation issue | ⏳ Open | Discovered in v2 review |
+
+### Addressed vs Outstanding
+- **Resolved**: F1
+- **In Progress**: F2
+- **Still Open**: F3, F4
+```
+
+### Subagent Context Instructions
+
+When spawning subagents for iterative reviews, include prior context in their prompts:
+
+**Blue Team iterative prompt addition:**
+```
+PRIOR AUDIT CONTEXT:
+This is iteration #[N] of the audit. Previous findings:
+- RESOLVED: [list resolved items - verify fixes are adequate]
+- IN PROGRESS: [list partial fixes - assess if changes are sufficient]
+- STILL OPEN: [list open items - check if still valid]
+
+Focus your analysis on:
+1. Verifying resolved issues are truly fixed
+2. Assessing if in-progress changes are sufficient
+3. Confirming open issues are still relevant
+4. Discovering NEW issues in changed sections
+```
+
+**Red Team iterative prompt addition:**
+```
+PRIOR AUDIT CONTEXT:
+Previous audit identified these risks. The plan has been updated.
+- CLAIMED FIXED: [list] - Challenge whether fixes are complete
+- PARTIALLY ADDRESSED: [list] - Find remaining gaps
+- ACKNOWLEDGED BUT OPEN: [list] - Reassess severity
+
+Focus your analysis on:
+1. Poking holes in "fixed" items - are they really fixed?
+2. Finding new attack vectors introduced by the changes
+3. Identifying if partial fixes created new edge cases
+4. Discovering issues in newly added sections
+```
+
+### Preventing Redundant Analysis
+
+To avoid re-analyzing unchanged portions:
+
+1. **Scope deltas explicitly**: "Review sections 3.2 and 4.1 which changed since last audit"
+2. **Mark unchanged sections**: "Sections 1-2 unchanged - skip unless relevant to new findings"
+3. **Reference prior conclusions**: "Blue team previously validated the rollback strategy - focus elsewhere unless changes affect it"
+
+### Iterative Synthesis Additions
+
+Add to the synthesis report for iterative reviews:
+
+```markdown
+## Progress Since Last Audit
+
+### Resolution Status
+| Previous Finding | Status | Evidence |
+|------------------|--------|----------|
+| P0: Race condition | ✅ Resolved | Mutex added in auth.py:142 |
+| P1: Deployment gap | 🔄 Improved | 48h→72h window, needs testing |
+| P2: Monitoring | ❌ Unchanged | No updates to dashboards |
+
+### New Findings This Iteration
+[List findings discovered in this review cycle]
+
+### Trend Analysis
+- **Improving**: [areas getting better]
+- **Stagnant**: [areas with no progress]
+- **Regressing**: [areas that got worse or have new issues]
+```
+
 ## Scope & Limitations
 
 ### Intended Use Cases
