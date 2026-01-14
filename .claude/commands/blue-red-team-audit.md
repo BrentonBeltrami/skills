@@ -30,6 +30,75 @@ Spawns two parallel adversarial subagents to audit from defender and attacker pe
 
 Both teams run in PARALLEL using the Task tool, then findings are synthesized into a comprehensive audit report with recommendations.
 
+## Quality Gates for Subagent Outputs
+
+Before synthesizing the final report, validate that each subagent response meets quality standards.
+
+### Minimum Quality Requirements
+
+Each subagent response MUST include:
+
+| Requirement | Blue Team | Red Team |
+|-------------|-----------|----------|
+| **Minimum length** | 500+ words | 500+ words |
+| **Specific findings** | ≥3 concrete items | ≥3 concrete items |
+| **Evidence/reasoning** | Each finding justified | Each finding justified |
+| **Actionable detail** | References specific parts of plan/code | References specific parts of plan/code |
+
+### Quality Checklist
+
+Before accepting a subagent response, verify:
+
+```
+[ ] Response exceeds minimum length (not just padding)
+[ ] Findings reference specific elements from the audited material
+[ ] Each finding includes reasoning, not just assertions
+[ ] Recommendations are concrete and actionable
+[ ] Response addresses the team's assigned questions
+[ ] No generic boilerplate that could apply to any plan
+```
+
+### Red Flags (Low-Quality Indicators)
+
+Reject and re-prompt if the response:
+- Is under 300 words total
+- Contains only generic advice ("test thoroughly", "consider edge cases")
+- Doesn't reference specific elements from the plan/code under review
+- Uses vague language without concrete examples
+- Simply restates the audit questions without analysis
+- Contains filler or padding to meet length requirements
+
+### Feedback Loop Protocol
+
+**If a subagent response fails quality checks:**
+
+1. **First attempt**: Re-invoke the subagent with explicit feedback:
+   ```
+   Your previous response was insufficient. Specifically:
+   - [List what was missing]
+
+   Please provide a more thorough analysis that:
+   - References specific sections/code from the material
+   - Gives concrete examples for each finding
+   - Provides actionable recommendations
+   ```
+
+2. **Second attempt**: If still insufficient, note in final report:
+   ```
+   ⚠️ Audit Limitation: [Blue/Red] team analysis was limited.
+   Areas that need additional review: [list specific gaps]
+   ```
+
+3. **Never synthesize** from responses that are clearly inadequate—partial findings are worse than acknowledged gaps.
+
+### Quality Examples
+
+**Good finding (specific, actionable):**
+> "The migration plan assumes all users have email verification (step 3.2), but the user table shows 12% of accounts created before 2023 have `email_verified=NULL`. These accounts will fail the migration check in `migrate_user()` at line 47."
+
+**Bad finding (generic, vague):**
+> "The migration might have issues with some users. Consider testing thoroughly before deploying to production."
+
 ## Scope & Limitations
 
 ### Intended Use Cases
