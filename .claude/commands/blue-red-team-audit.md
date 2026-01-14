@@ -74,6 +74,94 @@ Spawns two parallel adversarial subagents to audit from defender and attacker pe
 
 Both teams run in PARALLEL using the Task tool, then findings are synthesized into a comprehensive audit report with recommendations.
 
+## Pre-Audit Plan Summary Phase
+
+For plans exceeding 10KB, create a structured summary before spawning subagents to reduce context duplication and improve analysis focus.
+
+### When to Summarize
+
+| Plan Size | Recommendation |
+|-----------|----------------|
+| < 10KB | Skip summary, pass full plan to subagents |
+| 10-30KB | Recommended - create summary + key sections |
+| 30-50KB | Required - summary essential for quality |
+| > 50KB | Out of scope - decompose plan first |
+
+### Summary Structure
+
+Create this summary BEFORE spawning blue/red team subagents:
+
+```markdown
+## Plan Summary for Audit
+
+### Overview
+- **Plan name**: [title]
+- **Type**: [migration/architecture/API design/etc.]
+- **Size**: [X KB, Y sections]
+- **Primary goal**: [1-2 sentences]
+
+### Key Components
+1. [Component A] - [brief description]
+2. [Component B] - [brief description]
+3. [Component C] - [brief description]
+
+### Critical Sections (for detailed review)
+- Section 3.2: Migration logic (highest risk)
+- Section 4.1: Rollback strategy (complex dependencies)
+- Section 5: Error handling (security implications)
+
+### Stated Assumptions
+1. [Assumption from plan]
+2. [Assumption from plan]
+3. [Assumption from plan]
+
+### Dependencies & Prerequisites
+- [External dependency 1]
+- [Internal prerequisite 1]
+```
+
+### Subagent Context Passing
+
+Pass to BOTH blue and red team subagents:
+1. **Plan summary** (always)
+2. **Full text of critical sections** (identified in summary)
+3. **Reference to full plan** for deep dives if needed
+
+**Subagent prompt template:**
+```
+PLAN SUMMARY:
+[Insert summary]
+
+CRITICAL SECTIONS (full text):
+[Insert sections 3.2, 4.1, 5 from example]
+
+FULL PLAN REFERENCE:
+The complete plan is available at [location]. Reference it for details beyond the summary, but focus your analysis on the critical sections above.
+```
+
+### Trade-offs
+
+| Approach | Pros | Cons |
+|----------|------|------|
+| **Full plan to subagents** | Complete context, no missed details | Higher token cost, slower, may lose focus |
+| **Summary + critical sections** | Focused analysis, lower cost, faster | May miss issues in non-critical sections |
+| **Summary only** | Lowest cost, fastest | Insufficient detail for quality audit |
+
+**Recommended**: Summary + critical sections for plans >10KB. This balances thoroughness with efficiency.
+
+### Measuring Quality Impact
+
+After audits using summarization, verify quality wasn't degraded:
+- [ ] Findings reference specific plan elements (not just summary)
+- [ ] Both teams identified issues in critical sections
+- [ ] No obvious gaps in non-summarized sections flagged by user
+- [ ] Recommendations are actionable with specific locations
+
+If quality suffers, consider:
+1. Expanding critical sections list
+2. Reducing plan scope (audit in parts)
+3. Falling back to full plan for smaller scope
+
 ## Quality Gates for Subagent Outputs
 
 Before synthesizing the final report, validate that each subagent response meets quality standards.
